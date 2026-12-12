@@ -1,6 +1,19 @@
 import "./globals.css";
 import localFont from "next/font/local";
 import { Toaster } from "sonner";
+import type { Metadata } from "next";
+
+const title = "WebRTC Video Dashboard";
+const description =
+  "Video calling platform for up to 6 people with guest links, roles and real-time notifications. Next.js, TypeScript, Supabase, WebRTC.";
+
+export const metadata: Metadata = {
+  metadataBase: new URL("https://webrtc-dashboard-one.vercel.app"),
+  title,
+  description,
+  openGraph: { title, description, url: "/", siteName: "WebRTC", type: "website" },
+  twitter: { card: "summary_large_image", title, description },
+};
 
 const satoshi = localFont({
   src: [
@@ -41,8 +54,10 @@ export default function RootLayout({
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeScript }} />
       </head>
-      <body className={satoshi.className}>{children}</body>
-      <Toaster richColors />
+      <body className={satoshi.className}>
+        {children}
+        <Toaster richColors />
+      </body>
     </html>
   );
 }

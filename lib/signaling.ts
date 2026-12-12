@@ -52,6 +52,14 @@ export class MeetingSignaling {
   private onIce?: (payload: IcePayload) => void;
   private onParticipants?: (participants: ParticipantMeta[]) => void;
 
+  // Offers/answers/ICE that arrive before the meeting room has registered its
+  // handlers (right after joining) are kept here and replayed in setHandlers.
+  private pendingSignals: Array<
+    | { event: "offer"; payload: OfferPayload }
+    | { event: "answer"; payload: AnswerPayload }
+    | { event: "ice-candidate"; payload: IcePayload }
+  > = [];
+
   constructor(options: MeetingSignalingOptions = {}) {
     this.odId = crypto.randomUUID();
     this.displayName = options.displayName?.trim() || "Participant";
@@ -124,11 +132,9 @@ export class MeetingSignaling {
 
         if (data.to !== this.odId) return;
 
-        this.onOffer?.({
-          offer: data.offer,
-          from: data.from,
-          to: data.to,
-        });
+        const offer = { offer: data.offer, from: data.from, to: data.to };
+        if (this.onOffer) this.onOffer(offer);
+        else this.pendingSignals.push({ event: "offer", payload: offer });
       })
       .on("broadcast", { event: "answer" }, ({ payload }) => {
         const data = payload as AnswerPayload;
@@ -136,11 +142,9 @@ export class MeetingSignaling {
         if (data.from === this.odId) return;
         if (data.to !== this.odId) return;
 
-        this.onAnswer?.({
-          answer: data.answer,
-          from: data.from,
-          to: data.to,
-        });
+        const answer = { answer: data.answer, from: data.from, to: data.to };
+        if (this.onAnswer) this.onAnswer(answer);
+        else this.pendingSignals.push({ event: "answer", payload: answer });
       })
       .on("broadcast", { event: "ice-candidate" }, ({ payload }) => {
         const data = payload as IcePayload;
@@ -148,11 +152,9 @@ export class MeetingSignaling {
         if (data.from === this.odId) return;
         if (data.to !== this.odId) return;
 
-        this.onIce?.({
-          candidate: data.candidate,
-          from: data.from,
-          to: data.to,
-        });
+        const ice = { candidate: data.candidate, from: data.from, to: data.to };
+        if (this.onIce) this.onIce(ice);
+        else this.pendingSignals.push({ event: "ice-candidate", payload: ice });
       });
   }
 
@@ -287,6 +289,17 @@ export class MeetingSignaling {
     this.onAnswer = handlers.onAnswer;
     this.onIce = handlers.onIce;
     this.onParticipants = handlers.onParticipants;
+
+    if (!handlers.onOffer) return;
+
+    const queued = this.pendingSignals;
+    this.pendingSignals = [];
+
+    for (const signal of queued) {
+      if (signal.event === "offer") this.onOffer?.(signal.payload);
+      else if (signal.event === "answer") this.onAnswer?.(signal.payload);
+      else this.onIce?.(signal.payload);
+    }
   }
 
   sendOffer(to: string, offer: RTCSessionDescriptionInit) {
@@ -326,5 +339,6 @@ export class MeetingSignaling {
     this.onAnswer = undefined;
     this.onIce = undefined;
     this.onParticipants = undefined;
+    this.pendingSignals = [];
   }
 }

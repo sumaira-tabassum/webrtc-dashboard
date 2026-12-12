@@ -1,5 +1,6 @@
 import { supabaseServer } from "@/lib/supabase/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { requireAdmin } from "@/lib/require-admin";
 
 // GET all users
 export async function GET() {
@@ -16,7 +17,10 @@ export async function GET() {
 }
 
 // CREATE user (admin)
-export async function POST(req: Request) {
+export async function POST(req: NextRequest) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   const body = await req.json();
 
   const { email, role, full_name, password } = body;

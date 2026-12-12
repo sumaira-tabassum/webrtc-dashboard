@@ -1,9 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { Edit, Trash2 } from "lucide-react";
 import EditUserModal from "./edit-user-modal";
-import { useRouter } from "next/navigation";
 
 type User = {
   id: string;
@@ -13,33 +12,26 @@ type User = {
   status: string;
 };
 
-export default function UsersTable() {
-  const [users, setUsers] = useState<User[]>([]);
+type Props = {
+  users: User[];
+  onUserUpdated: (updatedUser: User) => void;
+  onUserDeleted: (deletedUserId: string) => void;
+};
+
+export default function UsersTable({
+  users,
+  onUserUpdated,
+  onUserDeleted,
+}: Props) {
   const [filter, setFilter] = useState<"all" | "admin" | "user">("all");
   const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editOpen, setEditOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<User | null>(null);
 
-  const router = useRouter();
-
   const filteredUsers = users.filter((u) => {
     if (filter === "all") return true;
     return u.role === filter;
   });
-
-  useEffect(() => {
-    const fetchUsers = async () => {
-      const res = await fetch("/api/users", {
-
-        cache: "no-store",
-      });
-
-      const data = await res.json();
-      setUsers(data);
-    };
-
-    fetchUsers();
-  }, []);
 
   const handleDelete = async (id: string) => {
 
@@ -64,11 +56,12 @@ export default function UsersTable() {
       const data = await res.json();
 
       if (!res.ok) {
+        // setUsers((prev) => prev.filter((u) => u.id !== id));
         console.log("DELETE ERROR:", data.error);
         return;
       }
 
-      // setUsers((prev) => prev.filter((u) => u.id !== id));
+      onUserDeleted(id);
     } catch (err) {
       console.log("NETWORK ERROR:", err);
     } finally {
@@ -224,7 +217,7 @@ export default function UsersTable() {
       open={editOpen}
       onOpenChange={setEditOpen}
       user={selectedUser}
-      onUpdated={() => router.refresh()}
+      onUpdated={onUserUpdated}
     />
   </div>
 );

@@ -1,10 +1,14 @@
 import { supabaseServer } from "@/lib/supabase/server";
-import { NextResponse } from "next/server";
+import { NextResponse, type NextRequest } from "next/server";
+import { requireAdmin } from "@/lib/require-admin";
 
 export async function PUT(
-  req: Request,
+  req: NextRequest,
   context: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   const { id } = await context.params;
 
   if (!id) {
@@ -67,9 +71,12 @@ export async function PUT(
 //   return NextResponse.json({ success: true });
 // }
 export async function DELETE(
-  req: Request,
+  req: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  const denied = await requireAdmin(req);
+  if (denied) return denied;
+
   const { id } = await params;
 
   console.log("API DELETE ID:", id);

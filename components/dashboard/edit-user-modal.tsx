@@ -34,7 +34,7 @@ type Props = {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   user: User | null;
-  onUpdated?: () => void;
+  onUpdated?: (updatedUser: User) => void;
 };
 
 export default function EditUserModal({
@@ -84,7 +84,7 @@ export default function EditUserModal({
       }
 
       onOpenChange(false);
-      onUpdated?.();
+      onUpdated?.(data);
     } catch (err) {
       console.log("NETWORK ERROR:", err);
     } finally {

@@ -6,6 +6,9 @@ const PUBLIC_PATHS = ["/login"];
 function isPublicPath(path: string) {
   return (
     PUBLIC_PATHS.includes(path) ||
+    path === "/api/keep-alive" ||
+    path === "/api/auth/demo" ||
+    path.startsWith("/opengraph-image") ||
     path.startsWith("/join/") ||
     path.startsWith("/api/guest/meetings/")
   );

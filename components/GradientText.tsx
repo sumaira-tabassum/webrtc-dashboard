@@ -10,7 +10,7 @@ interface GradientTextProps {
   direction?: 'horizontal' | 'vertical' | 'diagonal';
   pauseOnHover?: boolean;
   yoyo?: boolean;
-}
+}  
 
 export default function GradientText({
   children,

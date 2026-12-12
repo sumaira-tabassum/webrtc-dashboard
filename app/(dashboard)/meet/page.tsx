@@ -13,12 +13,17 @@ import { Button } from "@/components/ui/button";
 import { MeetingSignaling } from "@/lib/signaling";
 import { supabaseClient } from "@/lib/supabase/client";
 
+import MeetingsTable, {
+  type Meeting,
+} from "@/components/dashboard/meetings-table";
+
 type CurrentUser = {
   id: string;
   displayName: string;
 };
 
 type InstantMeetingResponse = {
+  meeting: Meeting;
   roomId: string;
   guestUrl: string;
 };
@@ -31,6 +36,7 @@ function MeetPageContent() {
   const [joinOpen, setJoinOpen] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [guestLinkCopied, setGuestLinkCopied] = useState(false);
+  const [meetings, setMeetings] = useState<Meeting[]>([]);
 
   const [activeMeetingId, setActiveMeetingId] = useState<string | null>(null);
   const [joining, setJoining] = useState(false);
@@ -68,6 +74,25 @@ function MeetPageContent() {
   }, []);
 
   useEffect(() => {
+  const fetchMeetings = async () => {
+    const response = await fetch("/api/meetings", {
+      cache: "no-store",
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      console.log("FETCH MEETINGS ERROR:", data.error);
+      return;
+    }
+
+    setMeetings(data);
+  };
+
+  void fetchMeetings();
+}, []);
+
+  useEffect(() => {
     if (!menuOpen) return;
 
     const handleClickOutside = (event: MouseEvent) => {
@@ -102,23 +127,43 @@ function MeetPageContent() {
     }
   }, [searchParams, router]);
 
-  const startRegisteredMeeting = async (meetingId: string) => {
-    try {
-      const signaling = createUserSignaling();
+ const startRegisteredMeeting = async (meetingId: string) => {
+  try {
+    const response = await fetch("/api/meetings", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        room_id: meetingId,
+        title: "Meeting",
+      }),
+    });
 
-      await signaling.createRoom(meetingId);
+    const createdMeeting = await response.json();
 
-      signalingRef.current = signaling;
-
-      setGuestUrl(null);
-      setIsInstantMeeting(false);
-      setActiveMeetingId(meetingId);
-      setCreateOpen(false);
-    } catch (err) {
-      console.error("Failed to create registered meeting:", err);
-      alert("Failed to start meeting. Please try again.");
+    if (!response.ok) {
+      console.log("CREATE MEETING ERROR:", createdMeeting.error);
+      alert(createdMeeting.error || "Failed to create meeting. Please try again.");
+      return;
     }
-  };
+
+    const signaling = createUserSignaling();
+
+    await signaling.createRoom(meetingId);
+
+    signalingRef.current = signaling;
+
+    setMeetings((prev) => [createdMeeting, ...prev]);
+    setGuestUrl(null);
+    setIsInstantMeeting(false);
+    setActiveMeetingId(meetingId);
+    setCreateOpen(false);
+  } catch (err) {
+    console.error("Failed to create registered meeting:", err);
+    alert("Failed to start meeting. Please try again.");
+  }
+};
 
   const startInstantMeeting = async () => {
     try {
@@ -146,6 +191,7 @@ function MeetPageContent() {
       setIsInstantMeeting(true);
       setActiveMeetingId(payload.roomId);
       setInstantOpen(false);
+      setMeetings((prev) => [payload.meeting, ...prev]);
     } catch (err) {
       console.error("Failed to create instant meeting:", err);
       alert("Failed to start instant meeting. Please try again.");
@@ -212,20 +258,21 @@ const copyGuestUrl = async () => {
 
   if (activeMeetingId && signalingRef.current) {
     return (
-      <div className="relative w-full min-h-[calc(100dvh-5rem)] flex flex-col bg-black text-white">
+      <div className="relative w-full min-h-[calc(100dvh-5rem)] flex flex-col bg-[#f1eefb] text-gray-900 dark:bg-black dark:text-white">
         {isInstantMeeting && guestUrl && (
           <button
             onClick={copyGuestUrl}
             className="
-              absolute right-8 top-4 z-[60]
+              absolute right-8 top-4 z-[60] sm:right-36
               rounded-lg
-              bg-white/10
+              bg-white/80 dark:bg-white/10
+              border border-gray-200 dark:border-white/10
               px-4 py-2
               text-sm font-medium
-              text-white
+              text-gray-700 dark:text-white
               backdrop-blur-md
               transition
-              hover:bg-white/20
+              hover:bg-white dark:hover:bg-white/20
             "
           >
             Copy guest link
@@ -369,6 +416,11 @@ const copyGuestUrl = async () => {
           </div>
         </div>
       </div>
+
+      <MeetingsTable
+  meetings={meetings}
+  onJoinMeeting={joinRegisteredMeeting}
+/>
 
       <InstantMeetingModal
         open={instantOpen}

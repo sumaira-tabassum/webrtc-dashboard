@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Mail, Lock, Loader2, Eye, EyeOff } from "lucide-react";
+import { Mail, Lock, Loader2, Eye, EyeOff, PlayCircle, Info } from "lucide-react";
 import { supabaseClient } from "@/lib/supabase/client";
 import { useRouter } from "next/navigation";
 import TiltedCard from "@/components/TiltedCard";
@@ -18,6 +18,29 @@ export default function LoginPage() {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [showPassword, setShowPassword] = useState(false);
+  const [demoLoading, setDemoLoading] = useState(false);
+
+  const handleDemoLogin = async () => {
+    setError("");
+    setDemoLoading(true);
+
+    try {
+      const res = await fetch("/api/auth/demo", { method: "POST" });
+      const data = await res.json().catch(() => ({}));
+
+      if (!res.ok) {
+        setError(data.error ?? "Could not start the demo. Please try again.");
+        return;
+      }
+
+      // Full reload so the browser client picks up the new session cookies.
+      window.location.href = "/dashboard";
+    } catch {
+      setError("Could not start the demo. Please try again.");
+    } finally {
+      setDemoLoading(false);
+    }
+  };
 
   const handleLogin = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -215,7 +238,7 @@ export default function LoginPage() {
             )}
 
             <Button
-              disabled={loading}
+              disabled={loading || demoLoading}
               type="submit"
               className="mt-3 h-12 w-full rounded-xl text-sm font-semibold shadow-lg shadow-primary/20 transition hover:translate-y-[-1px] text-white"
             >
@@ -229,6 +252,41 @@ export default function LoginPage() {
               )}
             </Button>
           </form>
+
+          <div className="my-6 flex items-center gap-3 text-xs uppercase tracking-widest text-gray-400 dark:text-white/35">
+            <span className="h-px flex-1 bg-gray-200 dark:bg-white/10" />
+            or
+            <span className="h-px flex-1 bg-gray-200 dark:bg-white/10" />
+          </div>
+
+          <Button
+            type="button"
+            variant="outline"
+            disabled={loading || demoLoading}
+            onClick={handleDemoLogin}
+            className="h-12 w-full rounded-xl border-primary/30 text-sm font-semibold text-primary transition hover:bg-primary/5 hover:text-primary dark:border-white/15 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
+          >
+            {demoLoading ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                Starting demo...
+              </>
+            ) : (
+              <>
+                <PlayCircle className="mr-2 h-4 w-4" />
+                Try demo
+              </>
+            )}
+          </Button>
+
+          <div className="mt-4 flex gap-2 rounded-xl border border-primary/15 bg-primary/5 px-4 py-3 text-xs leading-5 text-gray-600 dark:border-white/10 dark:bg-white/5 dark:text-white/60">
+            <Info className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
+            <p>
+              No sign-up needed. To test a call, start an instant meeting, then
+              open the guest join link (or this site) in a second tab or a
+              private window and join the same room.
+            </p>
+          </div>
         </div>
       </section>
     </main>

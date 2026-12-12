@@ -86,7 +86,7 @@ function DockItem({
       onBlur={() => isHovered.set(0)}
       onClick={onClick}
       onKeyDown={handleKeyDown}
-      className={`relative inline-flex items-center justify-center rounded-full border border-white/10 bg-white/10 backdrop-blur-xl shadow-md transition-colors ${className}`}
+      className={`relative inline-flex items-center justify-center rounded-full border backdrop-blur-xl shadow-md transition-colors ${className}`}
       tabIndex={0}
       role="button"
       aria-haspopup="true"
@@ -175,7 +175,7 @@ export default function Dock({
           isHovered.set(0);
           mouseX.set(Infinity);
         }}
-        className={`${className} absolute bottom-2 left-1/2 -translate-x-1/2 flex items-end gap-4 rounded-full border border-white/10 bg-white/10 backdrop-blur-xl shadow-2xl px-4 pb-2`}
+        className={`${className} absolute bottom-2 left-1/2 -translate-x-1/2 flex items-end gap-4 rounded-full border border-gray-200/80 bg-white/70 backdrop-blur-xl shadow-2xl px-4 pb-2 dark:border-white/10 dark:bg-white/10`}
         style={{ height: panelHeight }}
         role="toolbar"
         aria-label="Application dock"
