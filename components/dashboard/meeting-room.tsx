@@ -176,8 +176,9 @@ export default function MeetingRoom({
       };
 
       pc.onconnectionstatechange = () => {
+        // "disconnected" is often temporary and recovers on its own, so only
+        // drop the peer once the connection has really failed or closed.
         if (
-          pc.connectionState === "disconnected" ||
           pc.connectionState === "failed" ||
           pc.connectionState === "closed"
         ) {
@@ -463,23 +464,23 @@ export default function MeetingRoom({
     label: "Mute",
     onClick: toggleAudio,
     className: isAudioMuted
-      ? "bg-red-500 text-white"
-      : "bg-white/10 text-white hover:bg-white/20",
+      ? "border-red-500 bg-red-500 text-white"
+      : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20",
   },
   {
     icon: isVideoMuted ? <VideoOff size={20} /> : <Video size={20} />,
     label: "Video",
     onClick: toggleVideo,
     className: isVideoMuted
-      ? "bg-red-500 text-white"
-      : "bg-white/10 text-white hover:bg-white/20",
+      ? "border-red-500 bg-red-500 text-white"
+      : "border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-white/10 dark:bg-white/10 dark:text-white dark:hover:bg-white/20",
   },
   {
     icon: <PhoneOff size={20} />,
     label: "End",
     onClick: handleLeave,
     className:
-      "bg-red-600 text-white hover:bg-red-700",
+      "border-red-600 bg-red-600 text-white shadow-red-600/30 hover:bg-red-700",
   },
 ];
 
@@ -487,14 +488,14 @@ export default function MeetingRoom({
     <div
   className={`group relative w-full ${
     fullHeight ? "min-h-[100dvh]" : "min-h-[calc(100dvh-5rem)]"
-  } bg-[#0c0d12] overflow-hidden text-white`}
+  } bg-[#f1eefb] overflow-hidden text-gray-900 dark:bg-[#0c0d12] dark:text-white`}
 >
       <header
         className="
           absolute top-0 left-0 z-50
           flex w-full flex-col gap-3
-          border-b border-white/10
-          bg-white/10
+          border-b border-gray-200/70 dark:border-white/10
+          bg-white/70 dark:bg-white/10
           px-4 py-3
           backdrop-blur-md
           sm:flex-row
@@ -508,10 +509,10 @@ export default function MeetingRoom({
           md:group-hover:opacity-100
         "
       >
-        <div className="flex flex-wrap items-center gap-2 text-xs text-white/60">
-          <span className="text-white/70 text-sm font-medium">
+        <div className="flex flex-wrap items-center gap-2 text-xs text-gray-500 dark:text-white/60">
+          <span className="text-gray-600 text-sm font-medium dark:text-white/70">
             ID:{" "}
-            <span className="font-mono text-white/70 break-all text-xs sm:text-sm">
+            <span className="font-mono text-gray-600 break-all text-xs sm:text-sm dark:text-white/70">
               {meetingId}
             </span>
           </span>
@@ -519,19 +520,19 @@ export default function MeetingRoom({
           {!isGuest && (
             <button
               onClick={copyMeetingId}
-              className="ml-1 flex items-center justify-center w-6 h-6 rounded-md bg-white/10 hover:bg-white/20 transition-all"
+              className="ml-1 flex items-center justify-center w-6 h-6 rounded-md bg-gray-900/5 hover:bg-gray-900/10 transition-all dark:bg-white/10 dark:hover:bg-white/20"
               title="Copy meeting ID"
             >
               {copied ? (
-                <Check size={14} className="text-white/70" />
+                <Check size={14} className="text-gray-600 dark:text-white/70" />
               ) : (
-                <Copy size={14} className="text-white/70" />
+                <Copy size={14} className="text-gray-600 dark:text-white/70" />
               )}
             </button>
           )}
         </div>
 
-        <div className="px-4 py-2 bg-white/10 rounded-lg border border-white/10 text-sm text-white/70 font-mono">
+        <div className="px-4 py-2 bg-white/80 rounded-lg border border-gray-200 text-sm text-gray-600 font-mono dark:bg-white/10 dark:border-white/10 dark:text-white/70">
           {String(mins).padStart(2, "0")}:
           {String(secs).padStart(2, "0")}
         </div>

@@ -115,7 +115,7 @@ export default function NotificationPanel({
         border border-white/40
         bg-white/100
         dark:border-white/10
-        dark:bg-[#19172b]/95
+        dark:bg-[#19172b]/100
         shadow-2xl
         backdrop-blur-xl
         w-[80vw]

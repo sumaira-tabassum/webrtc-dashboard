@@ -145,7 +145,7 @@ export default function GuestJoinPage({ params }: PageProps) {
 
   if (activeMeetingId && signalingRef.current) {
     return (
-      <main className="min-h-screen bg-black text-white">
+      <main className="min-h-screen bg-[#f1eefb] text-gray-900 dark:bg-black dark:text-white">
         <MeetingRoom
           meetingId={activeMeetingId}
           signaling={signalingRef.current}

@@ -268,13 +268,13 @@ shadow-[0_20px_50px_-12px_rgba(99,102,241,0.15)]
 
             {/* FOOTER */}
             <div className="
-px-5 py-6
-flex flex-col gap-3
-sm:px-10
-sm:flex-row
-sm:justify-end
-sm:gap-4
-">
+            px-5 py-6
+            flex flex-col gap-3
+            sm:px-10
+            sm:flex-row
+            sm:justify-end
+            sm:gap-4
+            ">
 
               <Button
                 type="button"
@@ -359,7 +359,7 @@ sm:gap-4
           <Check className="text-green-500" />
 
           <span className="text-sm text-[#131b2e] dark:text-white">
-            Invitations sent successfully
+            Invitation sent successfully
           </span>
         </div>
       </div>

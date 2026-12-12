@@ -22,7 +22,7 @@ export default function RemoteVideo({
   }, [stream]);
 
   return (
-    <div className="relative overflow-hidden rounded-xl bg-black border border-white/10">
+    <div className="relative overflow-hidden rounded-xl bg-gray-200 border border-gray-200 shadow-sm dark:bg-black dark:border-white/10 dark:shadow-none">
       <video
         ref={videoRef}
         autoPlay

@@ -22,16 +22,26 @@ import {
 import { Label } from "@/components/ui/label";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
 
-type Props = {
-    open: boolean;
-    onOpenChange: (open: boolean) => void;
+type User = {
+  id: string;
+  full_name: string;
+  email: string;
+  role: string;
+  status: string;
 };
 
-export default function CreateUserModal({ open, onOpenChange }: Props) {
+type Props = {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+  onCreated?: (createdUser: User) => void;
+};
 
-    const router = useRouter();
+export default function CreateUserModal({
+  open,
+  onOpenChange,
+  onCreated,
+}: Props) {
 
     const [fullName, setFullName] = useState("");
     const [email, setEmail] = useState("");
@@ -87,7 +97,7 @@ export default function CreateUserModal({ open, onOpenChange }: Props) {
             onOpenChange(false);
 
             // refresh table
-            router.refresh();
+            onCreated?.(data);
         } catch (err) {
             console.log("NETWORK ERROR:", err);
         } finally {
